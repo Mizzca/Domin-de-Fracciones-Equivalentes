@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Dominó de Fracciones</title>
+
+<style>
+
+h1{
+    text-align:center;
+    font-family:"Times New Roman", Times, serif;
+    font-style:italic;
+    font-size:42px;
+    color:#f4a6c8;
+}
+
+body{
+    margin:0;
+    padding:20px;
+    background: linear-gradient(135deg,#ffe6f0,#e8f5e9);
+    font-family:"Times New Roman", serif;
+    font-style:italic;
+}
+
+#selector{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+#ia{
+    background:#fff0f5;
+    padding:12px;
+    border-radius:12px;
+    margin:10px 0;
+    border:2px solid #c8e6c9;
+    line-height:1.4;
+}
+
+#rackOponenteWrap{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin:10px 0 20px 0;
+}
+
+#rackOponente{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+}
+
+.ficha-dorso{
+    width:28px;
+    height:46px;
+    background:linear-gradient(145deg,#8a5a2b,#5a3d1e);
+    border:2px solid #3e2a14;
+    border-radius:6px;
+}
+
+#tablero{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    align-items:center;
+    gap:0px;
+    margin:20px 0;
+    padding:20px;
+    overflow-x:auto;
+    background:rgba(255,255,255,0.3);
+    border-radius:12px;
+    min-height:130px;
+}
+
+/* Ficha tal como se ve en la mano (vertical) */
+.ficha{
+    width:100px;
+    height:150px;
+    display:flex;
+    flex-direction:column;
+    border-radius:14px;
+    background: linear-gradient(145deg,#e3c09a,#c89b6d);
+    border:2px solid #8a5a2b;
+    cursor:pointer;
+}
+
+.mitad{
+    flex:1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:15px;
+    padding:4px;
+    overflow:hidden;
+}
+
+.mitad svg{
+    width:90%;
+    height:auto;
+}
+
+.linea{
+    height:2px;
+    background:#5a3d1e;
+}
+
+/* Ficha tal como se ve en el tablero (horizontal, ya orientada) */
+.ficha-tablero{
+    width:150px;
+    height:95px;
+    display:flex;
+    flex-direction:row;
+    border-radius:14px;
+    background: linear-gradient(145deg,#e3c09a,#c89b6d);
+    border:2px solid #8a5a2b;
+    margin:0 -2px; /* para que se vean pegadas, como fichas reales */
+}
+
+.mitad-h{
+    flex:1;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:15px;
+    padding:4px;
+    overflow:hidden;
+}
+
+.mitad-h svg{
+    width:90%;
+    height:auto;
+}
+
+.linea-v{
+    width:2px;
+    background:#5a3d1e;
+}
+
+#mano{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:10px;
+}
+
+button{
+    margin-top:10px;
+    padding:10px;
+    cursor:pointer;
+    background:#a5d6a7;
+    border:none;
+    border-radius:10px;
+    font-weight:bold;
+}
+
+button.activo{
+    background:#f4a6c8 !important;
+    color:#fff;
+}
+
+textarea{
+    width:100%;
+    height:80px;
+    border-radius:10px;
+    border:2px solid #c8e6c9;
+    font-family:inherit;
+}
+
+#panelJugada{
+    text-align:center;
+    background:#fff0f5;
+    border:2px solid #c8e6c9;
+    border-radius:12px;
+    padding:12px;
+    margin:14px 0;
+}
+
+.opciones{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-bottom:10px;
+    flex-wrap:wrap;
+}
+
+.oculto{
+    display:none;
+}
+
+#botonDocente{
+    position:fixed;
+    top:10px;
+    right:10px;
+    background:#a5d6a7;
+    padding:8px 14px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:bold;
+    z-index:1000;
+    box-shadow:0 2px 6px rgba(0,0,0,0.2);
+    font-style:italic;
+}
+
+#panelDocente{
+    display:none;
+    position:fixed;
+    top:55px;
+    right:10px;
+    width:320px;
+    max-height:75vh;
+    overflow-y:auto;
+    background:#ffffff;
+    border:2px solid #c8e6c9;
+    border-radius:12px;
+    padding:14px;
+    z-index:1000;
+    box-shadow:0 4px 10px rgba(0,0,0,0.25);
+    font-size:13px;
+    font-style:normal;
+}
+
+.entradaHistorial{
+    margin-bottom:8px;
+    padding:6px;
+    border-bottom:1px solid #eee;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="botonDocente" onclick="abrirPanelDocente()">👩‍🏫 Docente</div>
+<div id="panelDocente"></div>
+
+<h1>Dominó de Fracciones</h1>
+
+<div id="selector">
+<h3>Elige oponente</h3>
+
+<select id="oponente">
+    <option value="camila">Camila 🌸</option>
+    <option value="antonia">Antonia 🍒</option>
+</select>
+
+<button onclick="iniciarJuego()">Iniciar partida</button>
+</div>
+
+<div id="ia">Oponente: no iniciado</div>
+
+<div id="rackOponenteWrap">
+    <strong>Fichas del oponente:</strong>
+    <div id="rackOponente"></div>
+</div>
+
+<h3>Tablero</h3>
+<div id="tablero"></div>
+
+<h3>Tus fichas</h3>
+<div id="mano"></div>
+
+<div id="panelJugada" class="oculto">
+    <p><strong>1. Elige qué mitad de tu ficha vas a usar:</strong></p>
+    <div class="opciones">
+        <button id="btnMitadA" onclick="elegirMitad('a')">Mitad A</button>
+        <button id="btnMitadB" onclick="elegirMitad('b')">Mitad B</button>
+    </div>
+    <p><strong>2. Elige en qué extremo del tablero la colocas:</strong></p>
+    <div class="opciones">
+        <button id="btnLadoIzq" onclick="elegirLado('izq')">⬅ Extremo izquierdo (<span id="extIzqLabel"></span>)</button>
+        <button id="btnLadoDer" onclick="elegirLado('der')">Extremo derecho (<span id="extDerLabel"></span>) ➡</button>
+    </div>
+</div>
+
+<h3>Justificación (obligatoria)</h3>
+<textarea id="justificacion" placeholder="Explica con tus palabras por qué esa fracción es equivalente al extremo elegido, antes de enviar tu jugada..."></textarea>
+
+<br>
+
+<button onclick="enviarJugada()">Enviar jugada</button>
+<button onclick="pasarTurno()">Pasar turno</button>
+
+<script>
+
+/* =========================
+   ESTADO GLOBAL
+========================= */
+
+let fichaSeleccionada=null;
+let mitadElegida=null;   // 'a' | 'b'
+let ladoElegido=null;    // 'izq' | 'der'
+
+let extremoIzq=null;
+let extremoIzqFrac=null;
+let extremoDer=null;
+let extremoDerFrac=null;
+
+let board=[];
+
+let fichasJugador=[];
+let fichasBot=[];
+let oponente="";
+let juegoTerminado=false;
+
+let fichasUsadas = new Set();
+
+/* historial de justificaciones para el panel docente */
+let historialJustificaciones = [];
+const CODIGO_DOCENTE = "0302";
+
+/* =========================
+   BANCO CONTROLADO (denominadores hasta 12)
+========================= */
+const banco=[
+    // equivalentes a 1/2
+    "1/2","2/4","3/6","4/8","5/10","6/12",
+
+    // equivalentes a 1/3
+    "1/3","2/6","3/9","4/12",
+
+    // equivalentes a 2/3
+    "2/3","4/6","6/9","8/12",
+
+    // equivalentes a 1/4
+    "1/4","2/8","3/12",
+
+    // equivalentes a 3/4
+    "3/4","6/8","9/12",
+
+    // equivalentes a 1/6
+    "1/6","2/12",
+
+    // equivalentes a 5/6
+    "5/6","10/12"
+];
+/* =========================
+   MATEMÁTICA
+========================= */
+
+function mcd(a,b){
+    return b===0?a:mcd(b,a%b);
+}
+
+function simplificar(fr){
+    let [n,d]=fr.split("/").map(Number);
+    let g=mcd(n,d);
+    return n/g / (d/g);
+}
+
+function simplificarTexto(fr){
+    let [n,d]=fr.split("/").map(Number);
+    let g=mcd(n,d);
+    return `${n/g}/${d/g}`;
+}
+
+function parse(fr){
+    let [n,d]=fr.split("/").map(Number);
+    return {n,d};
+}
+
+function parseFracStr(fr){
+    let [n,d]=fr.split("/").map(Number);
+    return {n,d};
+}
+
+/* clave única sin orden (A|B = B|A) */
+function claveFicha(f){
+    let a=`${f.a.n}/${f.a.d}`;
+    let b=`${f.b.n}/${f.b.d}`;
+    return [a,b].sort().join("|");
+}
+
+/* =========================
+   GENERADOR SIN DUPLICADOS
+========================= */
+
+function nuevaFicha(){
+
+    let intentos=0;
+
+    while(intentos<500){
+
+        let f={
+            a: parse(banco[Math.floor(Math.random()*banco.length)]),
+            b: parse(banco[Math.floor(Math.random()*banco.length)])
+        };
+
+        let key = claveFicha(f);
+
+        if(!fichasUsadas.has(key)){
+            fichasUsadas.add(key);
+            /* algunas fichas completas se muestran con figura en vez de números */
+            let tipo = Math.random()<0.4 ? "figura" : "numero";
+            f.tipoA = tipo;
+            f.tipoB = tipo;
+            return f;
+        }
+
+        intentos++;
+    }
+
+    return { a: parse("1/2"), b: parse("1/4"), tipoA:"numero", tipoB:"numero" };
+}
+
+/* =========================
+   REPRESENTACIÓN VISUAL (rectángulos divididos en partes, partes pintadas)
+========================= */
+
+function fraccionSVG(n,d){
+
+    let enteros = Math.floor(n/d);
+    let resto = n - enteros*d;
+    let figuras = enteros + (resto>0?1:0);
+    if(figuras===0) figuras=1;
+
+    let anchoFig = Math.max(40, d*6);
+    let altoFig = 36;
+    let gap = 4;
+    let totalAncho = figuras*anchoFig + (figuras-1)*gap;
+
+    let svg = `<svg viewBox="0 0 ${totalAncho} ${altoFig}" xmlns="http://www.w3.org/2000/svg">`;
+
+    for(let i=0;i<figuras;i++){
+        let x = i*(anchoFig+gap);
+        let esEntero = i<enteros;
+        let partesAPintar = esEntero ? d : resto;
+        let anchoParte = anchoFig/d;
+
+        for(let p=0;p<d;p++){
+            let relleno = p<partesAPintar ? "#f4a6c8" : "#ffffff";
+            svg += `<rect x="${x+p*anchoParte}" y="0" width="${anchoParte}" height="${altoFig}" fill="${relleno}" stroke="#8a5a2b" stroke-width="1"/>`;
+        }
+    }
+
+    svg += `</svg>`;
+    return svg;
+}
+
+function renderMitad(n,d,tipo){
+    if(tipo==="figura"){
+        return fraccionSVG(n,d);
+    }
+    return `${n}/${d}`;
+}
+
+/* =========================
+   EXPLICACIONES MATEMÁTICAS
+========================= */
+
+/* busca un entero k tal que una fracción sea la otra amplificada por k */
+function factorEntero(frac1, frac2){
+
+    let [a,b]=frac1.split("/").map(Number);
+    let [c,d]=frac2.split("/").map(Number);
+
+    if(b!==0 && d % b===0){
+        let k = d/b;
+        if(Math.abs(a*k - c) < 1e-9){
+            return {baseN:a, baseD:b, escN:c, escD:d, k};
+        }
+    }
+
+    if(d!==0 && b % d===0){
+        let k = b/d;
+        if(Math.abs(c*k - a) < 1e-9){
+            return {baseN:c, baseD:d, escN:a, escD:b, k};
+        }
+    }
+
+    return null;
+}
+
+function explicarValida(fracActual, fracNueva){
+
+    let r = factorEntero(fracActual, fracNueva);
+
+    let propiedad = `Recordemos la propiedad de amplificación de fracciones: si tomamos una fracción a/b y `+
+                     `multiplicamos su numerador y su denominador por un mismo número entero k, con k≠0, obtenemos `+
+                     `una fracción equivalente: a/b = (a·k)/(b·k). Vamos a usar esta propiedad para comprobar tu jugada.`;
+
+    if(r){
+
+        if(r.k===1){
+            return `Es cierto, no recordaba que esa equivalencia era correcta 🤔. ${propiedad} `+
+                   `En este caso ${r.baseN}/${r.baseD} y ${r.escN}/${r.escD} son la misma fracción (k=1), `+
+                   `por lo tanto son equivalentes de forma trivial ✅.`;
+        }
+
+        return `Es cierto, no recordaba que esa equivalencia era correcta 🤔. ${propiedad} `+
+               `Aquí, si tomamos ${r.baseN}/${r.baseD} y la amplificamos por k=${r.k}: `+
+               `(${r.baseN}×${r.k})/(${r.baseD}×${r.k}) = ${r.baseN*r.k}/${r.baseD*r.k} = ${r.escN}/${r.escD}. `+
+               `Como ${r.escN}/${r.escD} se obtuvo amplificando ${r.baseN}/${r.baseD} por la misma constante, `+
+               `${r.baseN}/${r.baseD} es equivalente a ${r.escN}/${r.escD} ✅.`;
+    }
+
+    /* respaldo con la definición de producto cruzado */
+    let [a,b]=fracActual.split("/").map(Number);
+    let [c,d]=fracNueva.split("/").map(Number);
+    let definicionCruzada = `Recordemos la definición: sean a, b, c, d números enteros con b≠0 y d≠0; `+
+                             `decimos que a/b es equivalente a c/d si y solo si a·d = b·c. Vamos a usar esta definición para comprobar tu jugada.`;
+    return `Es cierto, no recordaba que esa equivalencia era correcta 🤔. ${definicionCruzada} `+
+           `Aquí ${a}×${d} = ${a*d} y ${b}×${c} = ${b*c}; como ambos productos son iguales, `+
+           `${fracActual} es equivalente a ${fracNueva} ✅.`;
+}
+
+function explicarInvalida(){
+    return `No, esa ficha no es correcta ❌. Recordemos la definición de fracciones equivalentes: `+
+           `sean a, b, c, d números enteros, con b≠0 y d≠0. Decimos que a/b es equivalente a c/d si y solo si `+
+           `a·d = b·c. También podemos pensarlo con la propiedad de amplificación: a/b es equivalente a (a·k)/(b·k) `+
+           `para cualquier entero k≠0. Revisa los extremos del tablero (izquierda: ${extremoIzqFrac}, derecha: `+
+           `${extremoDerFrac}) y busca en tu mano una fracción que cumpla esa condición con alguno de ellos.`;
+}
+
+/* =========================
+   INICIO
+========================= */
+
+function iniciarJuego(){
+
+    oponente=document.getElementById("oponente").value;
+    juegoTerminado=false;
+
+    document.getElementById("selector").style.display="none";
+
+    document.getElementById("ia").innerHTML=
+        (oponente==="camila")
+        ?"🌸 Camila te enfrenta"
+        :"🍒 Antonia te enfrenta";
+
+    generarJugador();
+    generarBot();
+    generarInicial();
+    renderRackOponente();
+}
+
+/* =========================
+   JUGADOR
+========================= */
+
+function generarJugador(){
+
+    const mano=document.getElementById("mano");
+
+    for(let i=0;i<6;i++){
+
+        let f=nuevaFicha();
+
+        fichasJugador.push(f);
+
+        const div=document.createElement("div");
+        div.className="ficha";
+
+        div.onclick=()=>seleccionar(div,f);
+
+        div.innerHTML=`
+            <div class="mitad">${renderMitad(f.a.n,f.a.d,f.tipoA)}</div>
+            <div class="linea"></div>
+            <div class="mitad">${renderMitad(f.b.n,f.b.d,f.tipoB)}</div>
+        `;
+
+        mano.appendChild(div);
+    }
+}
+
+/* =========================
+   BOT
+========================= */
+
+function generarBot(){
+    for(let i=0;i<6;i++){
+        fichasBot.push(nuevaFicha());
+    }
+}
+
+function renderRackOponente(){
+    const cont=document.getElementById("rackOponente");
+    cont.innerHTML="";
+    for(let i=0;i<fichasBot.length;i++){
+        const div=document.createElement("div");
+        div.className="ficha-dorso";
+        cont.appendChild(div);
+    }
+}
+
+/* =========================
+   INICIAL
+========================= */
+
+function generarInicial(){
+
+    let f=nuevaFicha();
+
+    let fracA=`${f.a.n}/${f.a.d}`;
+    let fracB=`${f.b.n}/${f.b.d}`;
+
+    let a=simplificar(fracA);
+    let b=simplificar(fracB);
+
+    board=[{leftFrac:fracA, rightFrac:fracB, leftVal:a, rightVal:b, leftTipo:f.tipoA, rightTipo:f.tipoB}];
+
+    extremoIzq=a;
+    extremoIzqFrac=fracA;
+    extremoDer=b;
+    extremoDerFrac=fracB;
+
+    renderTablero();
+}
+
+/* =========================
+   RENDER TABLERO
+========================= */
+
+function renderTablero(){
+    const cont=document.getElementById("tablero");
+    cont.innerHTML="";
+
+    board.forEach(t=>{
+        const div=document.createElement("div");
+        div.className="ficha-tablero";
+
+        let l=parseFracStr(t.leftFrac);
+        let r=parseFracStr(t.rightFrac);
+
+        div.innerHTML=`
+            <div class="mitad-h">${renderMitad(l.n,l.d,t.leftTipo||"numero")}</div>
+            <div class="linea-v"></div>
+            <div class="mitad-h">${renderMitad(r.n,r.d,t.rightTipo||"numero")}</div>
+        `;
+        cont.appendChild(div);
+    });
+}
+
+/* =========================
+   SELECCIÓN DE FICHA + PANEL DE JUGADA
+========================= */
+
+function seleccionar(div,ficha){
+
+    document.querySelectorAll(".ficha").forEach(f=>{
+        f.style.outline="none";
+    });
+
+    fichaSeleccionada={div,ficha};
+    div.style.outline="3px solid #f4a6c8";
+
+    mitadElegida=null;
+    ladoElegido=null;
+
+    document.getElementById("btnMitadA").textContent = `Mitad A: ${ficha.a.n}/${ficha.a.d}`;
+    document.getElementById("btnMitadB").textContent = `Mitad B: ${ficha.b.n}/${ficha.b.d}`;
+    document.getElementById("extIzqLabel").textContent = extremoIzqFrac;
+    document.getElementById("extDerLabel").textContent = extremoDerFrac;
+
+    document.getElementById("btnMitadA").classList.remove("activo");
+    document.getElementById("btnMitadB").classList.remove("activo");
+    document.getElementById("btnLadoIzq").classList.remove("activo");
+    document.getElementById("btnLadoDer").classList.remove("activo");
+
+    document.getElementById("panelJugada").classList.remove("oculto");
+}
+
+function elegirMitad(m){
+    mitadElegida=m;
+    document.getElementById("btnMitadA").classList.toggle("activo", m==="a");
+    document.getElementById("btnMitadB").classList.toggle("activo", m==="b");
+}
+
+function elegirLado(l){
+    ladoElegido=l;
+    document.getElementById("btnLadoIzq").classList.toggle("activo", l==="izq");
+    document.getElementById("btnLadoDer").classList.toggle("activo", l==="der");
+}
+
+/* =========================
+   INTENTAR COLOCAR - MANUAL (jugador elige mitad y lado)
+========================= */
+
+function intentarColocarManual(f, mitad, lado){
+
+    const EPS=0.0001;
+
+    let fracA=`${f.a.n}/${f.a.d}`, fracB=`${f.b.n}/${f.b.d}`;
+    let valA=simplificar(fracA), valB=simplificar(fracB);
+
+    let fracElegida = mitad==="a" ? fracA : fracB;
+    let valElegida  = mitad==="a" ? valA  : valB;
+    let tipoElegida = mitad==="a" ? f.tipoA : f.tipoB;
+
+    let fracOtra = mitad==="a" ? fracB : fracA;
+    let valOtra  = mitad==="a" ? valB  : valA;
+    let tipoOtra = mitad==="a" ? f.tipoB : f.tipoA;
+
+    let extremoVal     = lado==="izq" ? extremoIzq : extremoDer;
+    let extremoFracStr = lado==="izq" ? extremoIzqFrac : extremoDerFrac;
+
+    if(Math.abs(valElegida-extremoVal) > EPS){
+        return null;
+    }
+
+    if(lado==="izq"){
+        return {lado:"izq", fracActual:extremoFracStr, fracCoincide:fracElegida, fracNuevo:fracOtra, valorNuevo:valOtra,
+                leftFrac:fracOtra, rightFrac:fracElegida, leftVal:valOtra, rightVal:valElegida,
+                leftTipo:tipoOtra, rightTipo:tipoElegida};
+    }
+
+    return {lado:"der", fracActual:extremoFracStr, fracCoincide:fracElegida, fracNuevo:fracOtra, valorNuevo:valOtra,
+            leftFrac:fracElegida, rightFrac:fracOtra, leftVal:valElegida, rightVal:valOtra,
+            leftTipo:tipoElegida, rightTipo:tipoOtra};
+}
+
+/* =========================
+   INTENTAR COLOCAR - AUTOMÁTICO (para el bot)
+========================= */
+
+function intentarColocar(f){
+
+    const EPS=0.0001;
+
+    let fracA=`${f.a.n}/${f.a.d}`;
+    let fracB=`${f.b.n}/${f.b.d}`;
+
+    let a=simplificar(fracA);
+    let b=simplificar(fracB);
+
+    if(Math.abs(a-extremoIzq)<EPS){
+        return {lado:'izq', fracActual:extremoIzqFrac, fracCoincide:fracA, fracNuevo:fracB, valorNuevo:b,
+                leftFrac:fracB, rightFrac:fracA, leftVal:b, rightVal:a, leftTipo:f.tipoB, rightTipo:f.tipoA};
+    }
+    if(Math.abs(b-extremoIzq)<EPS){
+        return {lado:'izq', fracActual:extremoIzqFrac, fracCoincide:fracB, fracNuevo:fracA, valorNuevo:a,
+                leftFrac:fracA, rightFrac:fracB, leftVal:a, rightVal:b, leftTipo:f.tipoA, rightTipo:f.tipoB};
+    }
+    if(Math.abs(a-extremoDer)<EPS){
+        return {lado:'der', fracActual:extremoDerFrac, fracCoincide:fracA, fracNuevo:fracB, valorNuevo:b,
+                leftFrac:fracA, rightFrac:fracB, leftVal:a, rightVal:b, leftTipo:f.tipoA, rightTipo:f.tipoB};
+    }
+    if(Math.abs(b-extremoDer)<EPS){
+        return {lado:'der', fracActual:extremoDerFrac, fracCoincide:fracB, fracNuevo:fracA, valorNuevo:a,
+                leftFrac:fracB, rightFrac:fracA, leftVal:b, rightVal:a, leftTipo:f.tipoB, rightTipo:f.tipoA};
+    }
+
+    return null;
+}
+
+function aplicarColocacion(r){
+
+    const tile={
+        leftFrac:r.leftFrac, rightFrac:r.rightFrac,
+        leftVal:r.leftVal, rightVal:r.rightVal,
+        leftTipo:r.leftTipo||"numero", rightTipo:r.rightTipo||"numero"
+    };
+
+    if(r.lado==='izq'){
+        board.unshift(tile);
+        extremoIzq=r.valorNuevo;
+        extremoIzqFrac=r.fracNuevo;
+    } else {
+        board.push(tile);
+        extremoDer=r.valorNuevo;
+        extremoDerFrac=r.fracNuevo;
+    }
+
+    renderTablero();
+}
+
+/* =========================
+   FIN DE JUEGO
+========================= */
+
+function revisarFinDeJuego(){
+    if(fichasJugador.length===0){
+        document.getElementById("ia").innerHTML="🎉 ¡Ganaste! Te quedaste sin fichas primero.";
+        juegoTerminado=true;
+        return true;
+    }
+    if(fichasBot.length===0){
+        document.getElementById("ia").innerHTML=
+            (oponente==="camila")?"🌸 Camila se quedó sin fichas. ¡Ganó ella!":"🍒 Antonia se quedó sin fichas. ¡Ganó ella!";
+        juegoTerminado=true;
+        return true;
+    }
+    return false;
+}
+
+/* =========================
+   HISTORIAL / PANEL DOCENTE
+========================= */
+
+function registrarHistorial(f, mitad, lado, texto, resultado){
+    let fracElegida = mitad==="a" ? `${f.a.n}/${f.a.d}` : `${f.b.n}/${f.b.d}`;
+    let extremoTxt = lado==="izq" ? extremoIzqFrac : extremoDerFrac;
+
+    historialJustificaciones.push({
+        numero: historialJustificaciones.length+1,
+        fraccionElegida: fracElegida,
+        extremo: extremoTxt,
+        lado: lado==="izq" ? "izquierdo" : "derecho",
+        resultado,
+        texto,
+        hora: new Date().toLocaleTimeString()
+    });
+}
+
+function abrirPanelDocente(){
+    let code = prompt("Ingresa el código docente:");
+    if(code===null) return;
+    if(code.trim() !== CODIGO_DOCENTE){
+        alert("Código incorrecto.");
+        return;
+    }
+    renderPanelDocente();
+    document.getElementById("panelDocente").style.display="block";
+}
+
+function cerrarPanelDocente(){
+    document.getElementById("panelDocente").style.display="none";
+}
+
+function renderPanelDocente(){
+    const cont=document.getElementById("panelDocente");
+
+    let html = `<strong>Panel docente</strong><br>`+
+               `<button onclick="cerrarPanelDocente()" style="margin:8px 0;">Cerrar</button><hr>`;
+
+    if(historialJustificaciones.length===0){
+        html += `<p>Aún no hay justificaciones registradas.</p>`;
+    } else {
+        historialJustificaciones.forEach(h=>{
+            html += `<div class="entradaHistorial">
+                        <strong>Jugada ${h.numero} — ${h.resultado.toUpperCase()}</strong> (${h.hora})<br>
+                        Ficha: ${h.fraccionElegida} hacia el extremo ${h.lado} (${h.extremo})<br>
+                        <em>Justificación del estudiante:</em> ${h.texto}
+                     </div>`;
+        });
+    }
+
+    cont.innerHTML = html;
+}
+
+/* =========================
+   JUGADOR
+========================= */
+
+function nombreOponente(){
+    return oponente==="camila" ? "🌸 Camila" : "🍒 Antonia";
+}
+
+function enviarJugada(){
+
+    if(juegoTerminado) return;
+
+    if(!fichaSeleccionada){
+        alert("Selecciona una ficha primero.");
+        return;
+    }
+    if(!mitadElegida){
+        alert("Elige qué mitad de la ficha vas a usar.");
+        return;
+    }
+    if(!ladoElegido){
+        alert("Elige en qué extremo del tablero la vas a colocar.");
+        return;
+    }
+
+    let texto = document.getElementById("justificacion").value.trim();
+    if(texto===""){
+        alert("Debes escribir tu justificación antes de enviar la jugada.");
+        return;
+    }
+
+    let f=fichaSeleccionada.ficha;
+    let r=intentarColocarManual(f, mitadElegida, ladoElegido);
+
+    if(!r){
+        registrarHistorial(f, mitadElegida, ladoElegido, texto, "incorrecta");
+        document.getElementById("ia").innerHTML = explicarInvalida();
+        return;
+    }
+
+    registrarHistorial(f, mitadElegida, ladoElegido, texto, "correcta");
+
+    aplicarColocacion(r);
+
+    let justificacion = `${nombreOponente()} dice: ` + explicarValida(r.fracActual, r.fracCoincide);
+
+    document.getElementById("ia").innerHTML = justificacion;
+
+    fichasJugador = fichasJugador.filter(ficha=>ficha!==f);
+    fichaSeleccionada.div.remove();
+    fichaSeleccionada=null;
+    mitadElegida=null;
+    ladoElegido=null;
+
+    document.getElementById("panelJugada").classList.add("oculto");
+    document.getElementById("justificacion").value="";
+
+    if(revisarFinDeJuego()) return;
+
+    turnoBot(justificacion);
+}
+
+/* =========================
+   BOT
+========================= */
+
+function turnoBot(mensajePrevio){
+
+    if(juegoTerminado) return;
+
+    let pensando = `${nombreOponente()}: Me falta escoger un dominó a mí, déjame pensar...`;
+
+    document.getElementById("ia").innerHTML = mensajePrevio
+        ? (mensajePrevio + "<br><br>" + pensando)
+        : pensando;
+
+    /* el oponente se demora entre 1 y 2 minutos en jugar */
+    let espera = 60000 + Math.random()*60000;
+
+    setTimeout(()=>{
+
+        if(juegoTerminado) return;
+
+        for(let i=0;i<fichasBot.length;i++){
+
+            let f=fichasBot[i];
+            let r=intentarColocar(f);
+
+            if(!r) continue;
+
+            aplicarColocacion(r);
+            fichasBot.splice(i,1);
+            renderRackOponente();
+
+            document.getElementById("ia").innerHTML = `${nombreOponente()} colocó su ficha.`;
+
+            revisarFinDeJuego();
+            return;
+        }
+
+        document.getElementById("ia").innerHTML = `${nombreOponente()} pasa, no tiene una ficha que conecte.`;
+
+    },espera);
+}
+
+/* ========================= */
+
+function pasarTurno(){
+    if(juegoTerminado) return;
+    turnoBot("Pasaste tu turno.");
+}
+
+</script>
+
+</body>
+</html>
